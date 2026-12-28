@@ -24,17 +24,17 @@ function safeHref(url) {
 }
 
 // Lightweight safe Markdown + [r]...[/r] inline parser (replaces react-markdown + rehype-raw/parse5)
-const INLINE_RE =
-  /\[r\]([\s\S]*?)\[\/r\]|!\[([^\]]*)\]\(([^)\s]+)\)|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|~~([^~]+)~~|`([^`]+)`|\*([^*]+)\*/g
+const INLINE_SOURCE =
+  '\\[r\\]([\\s\\S]*?)\\[\\/r\\]|!\\[([^\\]]*)\\]\\(([^)\\s]+)\\)|\\[([^\\]]+)\\]\\(([^)\\s]+)\\)|\\*\\*([^*]+)\\*\\*|~~([^~]+)~~|`([^`]+)`|\\*([^*]+)\\*'
 
 function renderInline(text, imgState) {
+  const re = new RegExp(INLINE_SOURCE, 'g')
   const nodes = []
   let lastIdx = 0
   let key = 0
-  INLINE_RE.lastIndex = 0
   let match
 
-  while ((match = INLINE_RE.exec(text)) !== null) {
+  while ((match = re.exec(text)) !== null) {
     if (match.index > lastIdx) {
       nodes.push(text.slice(lastIdx, match.index))
     }
