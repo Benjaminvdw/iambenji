@@ -1,11 +1,7 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import rehypeRaw from 'rehype-raw'
 
-function RainbowText({ children }) {
-  const text = [children].flat().map((c) => (typeof c === 'string' ? c : '')).join('')
+function RainbowText({ text }) {
   return (
     <span className="rainbow-wrap">
       {[...text].map((char, i) => (
@@ -21,36 +17,177 @@ function RainbowText({ children }) {
   )
 }
 
-const MD_COMPONENTS = {
-  rainbow: RainbowText,
-  img: ({ node: _node, ...props }) => <img loading="lazy" decoding="async" {...props} />,
+function safeHref(url) {
+  if (!url) return null
+  if (url.startsWith('/') || /^https?:\/\//i.test(url) || /^mailto:/i.test(url)) return url
+  return null
 }
 
-let initialDiaryPromise = null
-function getInitialDiary() {
-  if (!initialDiaryPromise) {
-    initialDiaryPromise = fetch('/api/diary')
+// Lightweight safe Markdown + [r]...[/r] inline parser (replaces react-markdown + rehype-raw/parse5)
+const INLINE_RE =
+  /\[r\]([\s\S]*?)\[\/r\]|!\[([^\]]*)\]\(([^)\s]+)\)|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|~~([^~]+)~~|`([^`]+)`|\*([^*]+)\*/g
+
+function renderInline(text, imgState) {
+  const nodes = []
+  let lastIdx = 0
+  let key = 0
+  INLINE_RE.lastIndex = 0
+  let match
+
+  while ((match = INLINE_RE.exec(text)) !== null) {
+    if (match.index > lastIdx) {
+      nodes.push(text.slice(lastIdx, match.index))
+    }
+
+    const [, rainbow, imgAlt, imgSrc, linkText, linkHref, bold, strike, code, italic] = match
+    if (rainbow !== undefined) {
+      nodes.push(<RainbowText key={key++} text={rainbow} />)
+    } else if (imgSrc !== undefined) {
+      const src = safeHref(imgSrc)
+      if (src) {
+        const isFirst = !imgState.seen
+        imgState.seen = true
+        nodes.push(
+          <img
+            key={key++}
+            alt={imgAlt || ''}
+            decoding="async"
+            fetchPriority={isFirst ? 'high' : undefined}
+            loading={isFirst ? 'eager' : 'lazy'}
+            src={src}
+          />
+        )
+      }
+    } else if (linkHref !== undefined) {
+      const href = safeHref(linkHref)
+      if (href) {
+        const external = /^https?:\/\//i.test(href)
+        nodes.push(
+          <a
+            key={key++}
+            href={href}
+            rel={external ? 'noreferrer' : undefined}
+            target={external ? '_blank' : undefined}
+          >
+            {renderInline(linkText, imgState)}
+          </a>
+        )
+      } else {
+        nodes.push(linkText)
+      }
+    } else if (bold !== undefined) {
+      nodes.push(<strong key={key++}>{renderInline(bold, imgState)}</strong>)
+    } else if (strike !== undefined) {
+      nodes.push(<del key={key++}>{renderInline(strike, imgState)}</del>)
+    } else if (code !== undefined) {
+      nodes.push(<code key={key++}>{code}</code>)
+    } else if (italic !== undefined) {
+      nodes.push(<em key={key++}>{renderInline(italic, imgState)}</em>)
+    }
+
+    lastIdx = match.index + match[0].length
+  }
+
+  if (lastIdx < text.length) {
+    nodes.push(text.slice(lastIdx))
+  }
+
+  return nodes
+}
+
+function renderContent(raw, imgState) {
+  const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n')
+  const blocks = []
+  let i = 0
+  let key = 0
+
+  while (i < lines.length) {
+    const line = lines[i].trim()
+    if (!line) {
+      i++
+      continue
+    }
+
+    const heading = line.match(/^(#{1,3})\s+(.+)$/)
+    if (heading) {
+      const Tag = `h${heading[1].length}`
+      blocks.push(<Tag key={key++}>{renderInline(heading[2], imgState)}</Tag>)
+      i++
+      continue
+    }
+
+    if (line.startsWith('> ')) {
+      const quoteLines = []
+      while (i < lines.length && lines[i].trim().startsWith('> ')) {
+        quoteLines.push(lines[i].trim().slice(2))
+        i++
+      }
+      blocks.push(
+        <blockquote key={key++}>
+          {quoteLines.map((ql, idx) => (
+            <p key={idx}>{renderInline(ql, imgState)}</p>
+          ))}
+        </blockquote>
+      )
+      continue
+    }
+
+    if (/^[-*]\s+/.test(line)) {
+      const items = []
+      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^[-*]\s+/, ''))
+        i++
+      }
+      blocks.push(
+        <ul key={key++}>
+          {items.map((it, idx) => (
+            <li key={idx}>{renderInline(it, imgState)}</li>
+          ))}
+        </ul>
+      )
+      continue
+    }
+
+    if (/^\d+\.\s+/.test(line)) {
+      const items = []
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^\d+\.\s+/, ''))
+        i++
+      }
+      blocks.push(
+        <ol key={key++}>
+          {items.map((it, idx) => (
+            <li key={idx}>{renderInline(it, imgState)}</li>
+          ))}
+        </ol>
+      )
+      continue
+    }
+
+    blocks.push(<p key={key++}>{renderInline(line, imgState)}</p>)
+    i++
+  }
+
+  return blocks.map((b, idx) => <Fragment key={idx}>{b}</Fragment>)
+}
+
+let cachedDiaryPromise = null
+function loadDiary() {
+  if (typeof window !== 'undefined' && window.__diaryPromise) {
+    const p = window.__diaryPromise
+    window.__diaryPromise = null
+    cachedDiaryPromise = p.then((data) => {
+      if (Array.isArray(data)) return data
+      return fetch('/api/diary').then((r) => r.json()).then((d) => (Array.isArray(d) ? d : []))
+    })
+    return cachedDiaryPromise
+  }
+  if (!cachedDiaryPromise) {
+    cachedDiaryPromise = fetch('/api/diary')
       .then((r) => r.json())
       .then((data) => (Array.isArray(data) ? data : []))
   }
-  return initialDiaryPromise
-}
-if (typeof window !== 'undefined') getInitialDiary().catch(() => {})
-
-function renderContent(raw) {
-  const processed = raw
-    .replace(/\[r\]([\s\S]*?)\[\/r\]/g, '<rainbow>$1</rainbow>')
-    .replace(/\n/g, '\n\n')
-    .replace(/\n{3,}/g, '\n\n')
-  return (
-    <ReactMarkdown
-      components={MD_COMPONENTS}
-      rehypePlugins={[rehypeRaw]}
-      remarkPlugins={[remarkGfm]}
-    >
-      {processed}
-    </ReactMarkdown>
-  )
+  return cachedDiaryPromise
 }
 
 export default function DiaryFeed({ limit }) {
@@ -59,7 +196,7 @@ export default function DiaryFeed({ limit }) {
 
   useEffect(() => {
     let active = true
-    getInitialDiary()
+    loadDiary()
       .then((data) => {
         if (!active) return
         setEntries(data)
@@ -97,6 +234,7 @@ export default function DiaryFeed({ limit }) {
 
   const visible = limit ? entries.slice(0, limit) : entries
   const hasMore = limit && entries.length > limit
+  const imgState = { seen: false }
 
   return (
     <div className="diary-feed">
@@ -107,7 +245,7 @@ export default function DiaryFeed({ limit }) {
           </div>
           <h3 className="diary-entry-title">{entry.title}</h3>
           <div className="diary-entry-body diary-md">
-            {renderContent(entry.content)}
+            {renderContent(entry.content, imgState)}
           </div>
           {entry.listeningTo && (
             <p className="diary-entry-listening">listening to {entry.listeningTo}</p>

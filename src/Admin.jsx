@@ -13,6 +13,26 @@ function authHeaders(password) {
   return { 'Content-Type': 'application/json', Authorization: `Bearer ${password}` }
 }
 
+async function compressImageForUpload(file, maxWidth = 1200) {
+  if (!file || file.type === 'image/gif') return file
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1
+    const width = Math.round(bitmap.width * scale)
+    const height = Math.round(bitmap.height * scale)
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, width, height)
+    bitmap.close()
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.82))
+    if (blob && blob.size < file.size) {
+      return new File([blob], file.name.replace(/\.[^.]+$/, '.webp'), { type: 'image/webp' })
+    }
+  } catch { }
+  return file
+}
+
 function PasswordGate({ onAuth }) {
   const [input, setInput] = useState('')
   const [error, setError] = useState(false)
@@ -67,8 +87,9 @@ function FormatToolbar({ contentRef, value, onChange, password }) {
     if (!file) return
     setUploading(true)
     try {
+      const optimized = await compressImageForUpload(file)
       const fd = new FormData()
-      fd.append('image', file)
+      fd.append('image', optimized)
       const res = await fetch('/api/upload', {
         method: 'POST',
         headers: { Authorization: `Bearer ${password}` },
@@ -144,7 +165,7 @@ function FormatToolbar({ contentRef, value, onChange, password }) {
       ))}
       <span className="format-toolbar-sep" aria-hidden="true" />
       <input
-        accept="image/png,image/jpeg,image/gif"
+        accept="image/png,image/jpeg,image/gif,image/webp"
         hidden
         onChange={handleImageFile}
         ref={fileInputRef}
@@ -540,8 +561,9 @@ function MusicReviewsAdmin({ password }) {
     if (!file) return
     setUploading(true)
     try {
+      const optimized = await compressImageForUpload(file, 800)
       const fd = new FormData()
-      fd.append('image', file)
+      fd.append('image', optimized)
       const res = await fetch('/api/upload', {
         method: 'POST',
         headers: { Authorization: `Bearer ${password}` },

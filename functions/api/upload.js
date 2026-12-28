@@ -1,4 +1,4 @@
-const ALLOWED_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif'])
+const ALLOWED_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp'])
 const MAX_SIZE = 5 * 1024 * 1024
 
 function json(data, init = {}) {
