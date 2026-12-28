@@ -900,6 +900,7 @@ textarea {
 }
 .diary-md a:hover { color: var(--accent-hover); }
 .diary-md img {
+  background: var(--panel-inset);
   border: 1px solid var(--border);
   display: block;
   margin: 8px 0;
