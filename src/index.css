@@ -796,6 +796,8 @@ textarea {
 
 .diary-feed {
   display: grid;
+  min-height: 760px;
+  align-content: start;
 }
 
 .diary-feed-empty {

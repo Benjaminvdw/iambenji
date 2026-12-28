@@ -21,7 +21,21 @@ function RainbowText({ children }) {
   )
 }
 
-const MD_COMPONENTS = { rainbow: RainbowText }
+const MD_COMPONENTS = {
+  rainbow: RainbowText,
+  img: ({ node: _node, ...props }) => <img loading="lazy" decoding="async" {...props} />,
+}
+
+let initialDiaryPromise = null
+function getInitialDiary() {
+  if (!initialDiaryPromise) {
+    initialDiaryPromise = fetch('/api/diary')
+      .then((r) => r.json())
+      .then((data) => (Array.isArray(data) ? data : []))
+  }
+  return initialDiaryPromise
+}
+if (typeof window !== 'undefined') getInitialDiary().catch(() => {})
 
 function renderContent(raw) {
   const processed = raw
@@ -44,10 +58,17 @@ export default function DiaryFeed({ limit }) {
   const [status, setStatus] = useState('loading')
 
   useEffect(() => {
-    fetch('/api/diary')
-      .then((r) => r.json())
-      .then((data) => { setEntries(Array.isArray(data) ? data : []); setStatus('ready') })
-      .catch(() => setStatus('error'))
+    let active = true
+    getInitialDiary()
+      .then((data) => {
+        if (!active) return
+        setEntries(data)
+        setStatus('ready')
+      })
+      .catch(() => {
+        if (active) setStatus('error')
+      })
+    return () => { active = false }
   }, [])
 
   if (status === 'loading') {

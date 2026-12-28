@@ -476,7 +476,7 @@ export default function App() {
             <Link className="tab-button tab-button-link" to="/chalkboard">Chalkboard</Link>
           </nav>
 
-          <div className="blinkie-rack" aria-label="Blinkie slots">
+          <div className="blinkie-rack" role="region" aria-label="Blinkie slots">
             {blinkies.map((blinkie) => (
               <img
                 className="blinkie"
@@ -535,7 +535,14 @@ export default function App() {
                   </p>
                   <h3>{spotifyTrack.title}</h3>
                   <p>{spotifyTrack.artist} · {spotifyTrack.album}</p>
-                  <div className="track-progress" aria-label={`${spotifyTrack.progress}% through track`}>
+                  <div
+                    className="track-progress"
+                    role="progressbar"
+                    aria-label="Track progress"
+                    aria-valuenow={spotifyTrack.progress}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
                     <span style={{ width: `${spotifyTrack.progress}%` }} />
                   </div>
                 </div>
@@ -597,7 +604,7 @@ export default function App() {
           <div className="panel-title">sidebar.txt</div>
           <div className="counter">
             <span>visitors</span>
-            <div className="counter-digits" aria-label={`${visitorCount} visitors`}>
+            <div className="counter-digits" role="img" aria-label={`${visitorCount} visitors`}>
               {[...visitorDisplay].map((digit, i) => (
                 <span aria-hidden="true" key={i}>{digit}</span>
               ))}
