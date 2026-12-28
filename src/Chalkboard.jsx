@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import Fireflies from './Fireflies'
 import whiteCrayonUrl from './assets/blinkies/crayons/white_crayon.png'
 import pinkCrayonUrl  from './assets/blinkies/crayons/pink_crayon.png'
 import grenCrayonUrl  from './assets/blinkies/crayons/gren_crayon.png'
@@ -650,8 +649,6 @@ export default function Chalkboard() {
 
   return (
     <div className="chalk-page">
-      <Fireflies />
-
       {/* ── Board topbar ── */}
       <div className="chalk-topbar">
         <Link className="chalk-back-btn" to="/">← home</Link>
@@ -661,7 +658,7 @@ export default function Chalkboard() {
             className="chalk-name-input"
             maxLength={24}
             onChange={handleNameChange}
-            placeholder="your name..."
+            placeholder="your name"
             type="text"
             value={name}
           />
@@ -672,7 +669,7 @@ export default function Chalkboard() {
             title={canDraw ? 'Open sketch pad' : 'Enter your name first'}
             type="button"
           >
-            ✏ new sketch
+            New sketch
           </button>
           {!canDraw && <span className="chalk-name-hint">enter your name to draw</span>}
         </div>
@@ -753,7 +750,7 @@ export default function Chalkboard() {
         {mode === 'placing' && (
           <div className="chalk-placing-bar">
             <button className="chalk-placing-back" onClick={cancelPlacing} type="button">
-              ← back
+              ← Back
             </button>
             <span className="chalk-placing-hint">
               {isTouch ? 'drag to position · tap to place' : 'move to position · click to place'}
@@ -764,7 +761,7 @@ export default function Chalkboard() {
               onClick={() => confirmPlacement()}
               type="button"
             >
-              {isPasting ? 'placing...' : '✓ place here'}
+              {isPasting ? 'Placing…' : 'Place here'}
             </button>
           </div>
         )}
@@ -780,7 +777,7 @@ export default function Chalkboard() {
                 onClick={() => { sketchBgRef.current = null; sketchStrokes.current = []; setSketchCanUndo(false); setMode('board') }}
                 type="button"
               >
-                ✕ cancel
+                cancel
               </button>
               <span className="chalk-sketch-title">sketch pad</span>
               <div className="chalk-sketch-actions">
@@ -791,7 +788,7 @@ export default function Chalkboard() {
                   title="Ctrl+Z"
                   type="button"
                 >
-                  ↩ undo
+                  undo
                 </button>
                 <button
                   className="chalk-sketch-clear"
@@ -807,7 +804,7 @@ export default function Chalkboard() {
                   onClick={enterPlacing}
                   type="button"
                 >
-                  place on board ↵
+                  Place on board
                 </button>
               </div>
             </div>

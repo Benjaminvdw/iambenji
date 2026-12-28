@@ -8,14 +8,15 @@ function json(data, init = {}) {
 }
 
 export async function onRequestGet({ env }) {
-  if (!env.DISCORD_BOT_TOKEN) return json({ error: 'Missing DISCORD_BOT_TOKEN' }, { status: 500 })
-  if (!env.DISCORD_USER_ID) return json({ error: 'Missing DISCORD_USER_ID' }, { status: 500 })
+  if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_USER_ID) {
+    return json({ url: null })
+  }
 
   const response = await fetch(`${DISCORD_API}/users/${env.DISCORD_USER_ID}`, {
     headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
   })
 
-  if (!response.ok) return json({ error: 'Discord API error' }, { status: 502 })
+  if (!response.ok) return json({ url: null })
 
   const user = await response.json()
 

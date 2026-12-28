@@ -53,7 +53,7 @@ export default function DiaryFeed({ limit }) {
   if (status === 'loading') {
     return (
       <div className="diary-feed">
-        <p className="diary-feed-empty">loading entries...</p>
+        <p className="diary-feed-empty">loading entries…</p>
       </div>
     )
   }
@@ -89,7 +89,7 @@ export default function DiaryFeed({ limit }) {
             {renderContent(entry.content)}
           </div>
           {entry.listeningTo && (
-            <p className="diary-entry-listening">&#9834; {entry.listeningTo}</p>
+            <p className="diary-entry-listening">listening to {entry.listeningTo}</p>
           )}
         </article>
       ))}

@@ -1,10 +1,6 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import Dandelion from './Dandelion'
-import Fireflies from './Fireflies'
-import PostItBoard from './PostItBoard'
 import DiaryFeed from './DiaryFeed'
-import MusicReviewsFeed from './MusicReviewsFeed'
 import starsBlinkie from './assets/blinkies/0124-stars.gif'
 import leavesBlinkie from './assets/blinkies/0191-fallleaves.gif'
 import cafeKyBlinkie from './assets/blinkies/blinkiesCafe-ky.gif'
@@ -12,7 +8,10 @@ import cafeMvBlinkie from './assets/blinkies/blinkiesCafe-mV.gif'
 import v1Blinkie from './assets/blinkies/v1.gif'
 import x29Blinkie from './assets/blinkies/x29.gif'
 import fallbackAvatar from './assets/blinkies/avatar/IMG_0012.JPG'
-import GlobeTab from './Globe'
+
+const PostItBoard = lazy(() => import('./PostItBoard'))
+const MusicReviewsFeed = lazy(() => import('./MusicReviewsFeed'))
+const GlobeTab = lazy(() => import('./Globe'))
 
 const TAB_PATHS = {
   diary: '/',
@@ -29,12 +28,14 @@ const PATH_TO_TAB = Object.fromEntries(Object.entries(TAB_PATHS).map(([k, v]) =>
 const tabs = {
   diary: {
     label: 'Diary',
+    file: 'diary.html',
     title: 'Entries',
     stamp: 'thoughts, moments, whatever',
     body: [],
   },
   profile: {
     label: 'Profile',
+    file: 'about_me.html',
     title: 'About me',
     stamp: 'status: online-ish',
     body: [
@@ -46,31 +47,36 @@ const tabs = {
   },
   links: {
     label: 'Links',
+    file: 'links.txt',
     title: 'Link stash',
     stamp: 'Putting all the cool people here',
     body: [],
   },
   now: {
     label: 'Now listening',
+    file: 'now_playing.mp3',
     title: 'Now playing',
     stamp: 'Spotify',
     body: [],
   },
   postits: {
     label: 'Post-its',
+    file: 'the_wall.html',
     title: 'The wall',
     stamp: 'Leave a note for whoever passes by',
     body: [],
   },
   globe: {
     label: 'Globe',
+    file: 'globe.html',
     title: 'What are you listening to?',
-    stamp: 'Drop a pin :)',
+    stamp: 'Drop a pin',
     body: [],
   },
   reviews: {
     label: 'Reviews',
-    title: 'Music Reviews',
+    file: 'reviews.html',
+    title: 'Music reviews',
     stamp: 'Rating my favorite albums',
     body: [],
   },
@@ -157,13 +163,26 @@ async function refreshSpotifyToken(tokens) {
   return getStoredTokens()
 }
 
+const SPOTIFY_STATUS_LABELS = {
+  playing: 'playing now',
+  paused: 'paused',
+  idle: 'nothing playing',
+  loading: 'checking spotify…',
+}
+
+function formatToday() {
+  const d = new Date()
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`
+}
+
 const blinkies = [
-  { alt: 'stars blinkie', src: starsBlinkie },
-  { alt: 'fall leaves blinkie', src: leavesBlinkie },
-  { alt: 'cafe blinkie', src: cafeKyBlinkie },
-  { alt: 'cafe blinkie', src: cafeMvBlinkie },
-  { alt: 'v1 blinkie', src: v1Blinkie },
-  { alt: 'x29 blinkie', src: x29Blinkie },
+  { alt: 'stars blinkie', src: starsBlinkie, width: 150, height: 20 },
+  { alt: 'fall leaves blinkie', src: leavesBlinkie, width: 300, height: 40 },
+  { alt: 'cafe blinkie', src: cafeKyBlinkie, width: 150, height: 20 },
+  { alt: 'cafe blinkie', src: cafeMvBlinkie, width: 150, height: 20 },
+  { alt: 'v1 blinkie', src: v1Blinkie, width: 150, height: 25 },
+  { alt: 'x29 blinkie', src: x29Blinkie, width: 150, height: 20 },
 ]
 
 export default function App() {
@@ -182,7 +201,7 @@ export default function App() {
     return VISITOR_COUNT_ENDPOINT ? 'ready' : 'setup-needed'
   })
   const active = tabs[activeTab]
-  const liveDiaryStamp = `07.05.2026 // listening to: ${spotifyTrack.title} - ${spotifyTrack.artist}`
+  const liveDiaryStamp = `${formatToday()} // listening to: ${spotifyTrack.title} - ${spotifyTrack.artist}`
   const activeStamp = activeTab === 'diary' ? liveDiaryStamp : active.stamp
   const visitorDisplay = String(visitorCount).padStart(6, '0')
 
@@ -430,18 +449,13 @@ export default function App() {
   }, [])
 
   return (
-    <main className="min-h-screen overflow-hidden px-3 py-6 text-[#d7e1c2] sm:px-6 lg:flex lg:items-center lg:px-8">
-      <Fireflies />
-      <div className="fixed bottom-0 -right-[18vw] top-0 w-[58vw] min-w-[420px] pointer-events-none opacity-38">
-        <Dandelion />
-      </div>
-
-      <section className="blog-shell relative z-10 mx-auto grid w-full max-w-6xl gap-3 lg:grid-cols-[245px_minmax(0,1fr)_190px]">
+    <main className="min-h-screen overflow-hidden px-4 py-8 sm:px-6 lg:flex lg:items-start lg:px-8 lg:py-12">
+      <section className="blog-shell relative z-10 mx-auto grid w-full max-w-6xl gap-4 lg:grid-cols-[232px_minmax(0,1fr)_200px]">
         <aside className="retro-panel overflow-hidden">
           <div className="panel-title">navigation.webp</div>
           <div className="profile-box">
             <div className="avatar">
-              <img src={avatarUrl} alt="Benji" />
+              <img src={avatarUrl} alt="Benji" width="56" height="56" decoding="async" />
             </div>
             <div>
               <h1>Benji</h1>
@@ -464,23 +478,26 @@ export default function App() {
 
           <div className="blinkie-rack" aria-label="Blinkie slots">
             {blinkies.map((blinkie) => (
-              <img className="blinkie" key={blinkie.src} src={blinkie.src} alt={blinkie.alt} />
+              <img
+                className="blinkie"
+                decoding="async"
+                height={blinkie.height}
+                key={blinkie.src}
+                src={blinkie.src}
+                width={blinkie.width}
+                alt={blinkie.alt}
+              />
             ))}
           </div>
         </aside>
 
         <article className="retro-panel main-window">
           <div className="window-bar">
-            <span>about_me.html</span>
-            <div className="window-dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </div>
+            <span>{active.file}</span>
+            <span className="window-bar-domain">iambenji.net</span>
           </div>
 
           <header className="blog-hero">
-            <p className="eyebrow">welcome to paradise</p>
             <h2>{active.title}</h2>
             <div className="ticker">
               <span>{activeStamp}</span>
@@ -490,9 +507,13 @@ export default function App() {
           {activeTab === 'diary' ? (
             <DiaryFeed limit={3} />
           ) : activeTab === 'reviews' ? (
-            <MusicReviewsFeed />
+            <Suspense fallback={<div className="diary-feed"><p className="diary-feed-empty">loading reviews…</p></div>}>
+              <MusicReviewsFeed />
+            </Suspense>
           ) : activeTab === 'postits' ? (
-            <PostItBoard />
+            <Suspense fallback={<div className="diary-feed"><p className="diary-feed-empty">loading notes…</p></div>}>
+              <PostItBoard />
+            </Suspense>
           ) : activeTab === 'now' ? (
             <div className="now-card">
               <section className="spotify-card" aria-label="Current Spotify track">
@@ -509,10 +530,11 @@ export default function App() {
                 </div>
                 <div className="track-info">
                   <p className="small-label">
-                    {spotifyStatus === 'playing' ? 'currently listening' : `spotify: ${spotifyStatus}`}
+                    {spotifyStatus === 'playing' && <span className="live-dot" aria-hidden="true" />}
+                    {SPOTIFY_STATUS_LABELS[spotifyStatus] ?? 'spotify is offline'}
                   </p>
                   <h3>{spotifyTrack.title}</h3>
-                  <p>{spotifyTrack.artist} // {spotifyTrack.album}</p>
+                  <p>{spotifyTrack.artist} · {spotifyTrack.album}</p>
                   <div className="track-progress" aria-label={`${spotifyTrack.progress}% through track`}>
                     <span style={{ width: `${spotifyTrack.progress}%` }} />
                   </div>
@@ -520,7 +542,9 @@ export default function App() {
               </section>
             </div>
           ) : activeTab === 'globe' ? (
-            <GlobeTab />
+            <Suspense fallback={<div className="diary-feed"><p className="diary-feed-empty">loading globe…</p></div>}>
+              <GlobeTab />
+            </Suspense>
           ) : (
             <div className="entry-card">
               {active.body.map((item) => (
@@ -547,44 +571,50 @@ export default function App() {
             </div>
           )}
 
-          <div className="two-column">
-            <section>
-              <h3>Currently</h3>
-              <ul>
-                <li>listening to music (like always)</li>
-                <li>looking back on my past self</li>
-                <li>coding this website</li>
-              </ul>
-            </section>
-            <section>
-              <h3>Updates</h3>
-              <ul>
-                <li>Spotify API integration</li>
-                <li>added fun blinkies</li>
-                <li>putting the cherry on top</li>
-              </ul>
-            </section>
-          </div>
+          {(activeTab === 'diary' || activeTab === 'profile') && (
+            <div className="two-column">
+              <section>
+                <h3>Currently</h3>
+                <ul>
+                  <li>listening to music (like always)</li>
+                  <li>looking back on my past self</li>
+                  <li>coding this website</li>
+                </ul>
+              </section>
+              <section>
+                <h3>Updates</h3>
+                <ul>
+                  <li>Spotify API integration</li>
+                  <li>added fun blinkies</li>
+                  <li>putting the cherry on top</li>
+                </ul>
+              </section>
+            </div>
+          )}
         </article>
 
         <aside className="retro-panel extras">
           <div className="panel-title">sidebar.txt</div>
           <div className="counter">
             <span>visitors</span>
-            <strong>{visitorDisplay}</strong>
+            <div className="counter-digits" aria-label={`${visitorCount} visitors`}>
+              {[...visitorDisplay].map((digit, i) => (
+                <span aria-hidden="true" key={i}>{digit}</span>
+              ))}
+            </div>
             <button
               className="visitor-button"
               disabled={visitorStatus === 'counted' || visitorStatus === 'counting'}
               onClick={letMeBeKnown}
               type="button"
             >
-              {visitorStatus === 'counted' ? 'you are known' : 'let me be known'}
+              {visitorStatus === 'counted' ? 'You are known' : 'Let me be known'}
             </button>
             <p className="visitor-status">
-              {visitorStatus === 'counting' && 'counting...'}
-              {visitorStatus === 'setup-needed' && 'counter awaiting server'}
+              {visitorStatus === 'counting' && 'counting…'}
+              {visitorStatus === 'setup-needed' && 'counter isn’t connected yet'}
               {visitorStatus === 'error' && 'counter is asleep'}
-              {visitorStatus === 'ready' && 'press to say you were here'}
+              {visitorStatus === 'ready' && 'say you were here'}
             </p>
           </div>
           <div className="mini-widget">
@@ -593,10 +623,10 @@ export default function App() {
           </div>
           <div className="mini-widget">
             <h3>status</h3>
-            <p>love u guys!</p>
+            <p>love u guys</p>
           </div>
           <div className="button-stack">
-            <Link to="/contact">email me</Link>
+            <Link to="/contact">Email me</Link>
           </div>
         </aside>
       </section>

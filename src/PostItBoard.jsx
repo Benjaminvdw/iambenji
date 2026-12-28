@@ -211,7 +211,7 @@ export default function PostItBoard({ password }) {
         onTouchStart={(e) => startDrag(e.touches[0].clientX, e.touches[0].clientY)}
         ref={boardRef}
       >
-        {status === 'loading' && <p className="postit-status">loading notes...</p>}
+        {status === 'loading' && <p className="postit-status">loading notes…</p>}
         {status === 'error' && <p className="postit-status">could not load notes</p>}
         {status === 'ready' && notes.length === 0 && (
           <p className="postit-status">no notes yet — be the first</p>
@@ -254,6 +254,7 @@ export default function PostItBoard({ password }) {
             disabled={zoom <= MIN_ZOOM}
             onClick={() => zoomBy(-ZOOM_STEP)}
             type="button"
+            aria-label="Zoom out"
           >−</button>
           <span className="postit-zoom-level">{Math.round(zoom * 100)}%</span>
           <button
@@ -261,6 +262,7 @@ export default function PostItBoard({ password }) {
             disabled={zoom >= MAX_ZOOM}
             onClick={() => zoomBy(ZOOM_STEP)}
             type="button"
+            aria-label="Zoom in"
           >+</button>
         </div>
 
@@ -286,14 +288,14 @@ export default function PostItBoard({ password }) {
               value={fields.name}
             />
             <button disabled={submitStatus === 'sending'} type="submit">
-              {submitStatus === 'sending' ? 'pinning...' : 'pin it'}
+              {submitStatus === 'sending' ? 'Pinning…' : 'Pin it'}
             </button>
           </div>
           <textarea
             maxLength={180}
             name="message"
             onChange={handleChange}
-            placeholder="leave a note..."
+            placeholder="leave a note"
             required
             rows={3}
             value={fields.message}

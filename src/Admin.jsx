@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import Dandelion from './Dandelion'
-import Fireflies from './Fireflies'
 import PostItBoard from './PostItBoard'
 
 function useAdminPassword() {
@@ -57,7 +55,7 @@ const FORMAT_BTNS = [
   { label: '##', title: 'Heading',        before: '## ',  after: '',    line: true },
   { label: '❝',  title: 'Blockquote',    before: '> ',   after: '',    line: true },
   { label: '•',  title: 'Bullet list',   before: '- ',   after: '',    line: true },
-  { label: '🌈', title: 'Rainbow text',  before: '[r]',  after: '[/r]' },
+  { label: 'rgb', title: 'Rainbow text',  before: '[r]',  after: '[/r]' },
 ]
 
 function FormatToolbar({ contentRef, value, onChange, password }) {
@@ -159,7 +157,7 @@ function FormatToolbar({ contentRef, value, onChange, password }) {
         title="Insert image (PNG, JPEG, GIF — max 5 MB)"
         type="button"
       >
-        {uploading ? '...' : 'IMG'}
+        {uploading ? '…' : 'img'}
       </button>
     </div>
   )
@@ -238,7 +236,7 @@ function DiaryAdmin({ password }) {
         </div>
         {submitStatus === 'error' && <p className="admin-error">something went wrong</p>}
         <button className="admin-submit" disabled={submitStatus === 'sending'} type="submit">
-          {submitStatus === 'sending' ? 'posting...' : 'post entry'}
+          {submitStatus === 'sending' ? 'Posting…' : 'Post entry'}
         </button>
       </form>
 
@@ -344,7 +342,7 @@ function MoodAdmin({ password }) {
         </div>
         {submitStatus === 'error' && <p className="admin-error">something went wrong</p>}
         <button className="admin-submit" disabled={submitStatus === 'sending'} type="submit">
-          {submitStatus === 'saved' ? 'saved!' : submitStatus === 'sending' ? 'saving...' : 'update mood'}
+          {submitStatus === 'saved' ? 'Saved' : submitStatus === 'sending' ? 'Saving…' : 'Update mood'}
         </button>
       </form>
     </div>
@@ -405,7 +403,7 @@ function LinksAdmin({ password }) {
         </div>
         {submitStatus === 'error' && <p className="admin-error">something went wrong</p>}
         <button className="admin-submit" disabled={submitStatus === 'sending'} type="submit">
-          {submitStatus === 'sending' ? 'adding...' : 'add link'}
+          {submitStatus === 'sending' ? 'Adding…' : 'Add link'}
         </button>
       </form>
 
@@ -490,7 +488,7 @@ function ChalkboardAdmin({ password }) {
     <div className="admin-panel">
       <div className="admin-panel-title">chalkboard ({entries.length} drawings)</div>
       {entries.length > 0 && (
-        <button className="admin-submit admin-danger" onClick={clearAll} type="button">clear entire board</button>
+        <button className="admin-submit admin-danger" onClick={clearAll} type="button">Clear entire board</button>
       )}
       <div className="admin-list">
         {entries.map((e) => (
@@ -500,7 +498,7 @@ function ChalkboardAdmin({ password }) {
                 <img
                   alt=""
                   src={e.imageData}
-                  style={{ width: 60, height: 34, objectFit: 'cover', border: '1px solid rgba(109,138,82,0.3)', flexShrink: 0 }}
+                  style={{ width: 60, height: 34, objectFit: 'cover', border: '1px solid var(--border)', flexShrink: 0 }}
                 />
               )}
               <div style={{ minWidth: 0 }}>
@@ -611,7 +609,7 @@ function MusicReviewsAdmin({ password }) {
       <div className="admin-panel-title">music reviews</div>
 
       {/* Spotify Search Bar */}
-      <form className="admin-form" onSubmit={handleSearch} style={{ borderBottom: '1px solid rgba(215, 225, 194, 0.2)', paddingBottom: 16, marginBottom: 16 }}>
+      <form className="admin-form" onSubmit={handleSearch} style={{ borderBottom: '1px solid var(--border)' }}>
         <div className="admin-field">
           <label>search spotify</label>
           <div style={{ display: 'flex', gap: 8 }}>
@@ -623,8 +621,8 @@ function MusicReviewsAdmin({ password }) {
               value={searchQuery} 
               style={{ flex: 1, minWidth: 0 }} 
             />
-            <button className="admin-submit" disabled={searching} type="submit" style={{ flexShrink: 0, padding: '0 16px', marginTop: 0 }}>
-              {searching ? '...' : 'SEARCH'}
+            <button className="admin-submit" disabled={searching} type="submit" >
+              {searching ? 'Searching…' : 'Search'}
             </button>
           </div>
         </div>
@@ -635,12 +633,12 @@ function MusicReviewsAdmin({ password }) {
               <div 
                 key={i} 
                 onClick={() => selectResult(res)}
-                style={{ display: 'flex', gap: 12, padding: 8, backgroundColor: 'rgba(0,0,0,0.2)', border: '1px solid rgba(215, 225, 194, 0.1)', cursor: 'pointer', alignItems: 'center' }}
+                style={{ display: 'flex', gap: 12, padding: 8, backgroundColor: 'var(--panel-inset)', border: '1px solid var(--border)', cursor: 'pointer', alignItems: 'center' }}
               >
-                {res.image && <img src={res.image} alt="" style={{ width: 40, height: 40, objectFit: 'cover' }} />}
+                {res.image && <img src={res.image} alt="" style={{ width: 40, height: 40, objectFit: 'cover', border: '1px solid var(--border)' }} />}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 'bold', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{res.title}</div>
-                  <div style={{ fontSize: '12px', opacity: 0.8, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{res.title}</div>
+                  <div style={{ fontSize: '13px', color: 'var(--text-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {res.type === 'album' ? 'Album' : 'Song'} • {res.artist}
                   </div>
                 </div>
@@ -671,8 +669,8 @@ function MusicReviewsAdmin({ password }) {
             <div style={{ display: 'flex', gap: 8 }}>
               <input name="image" onChange={handleChange} placeholder="/api/images/..." type="text" value={fields.image} style={{ flex: 1, minWidth: 0 }} />
               <input accept="image/png,image/jpeg,image/gif" hidden onChange={handleImageFile} ref={fileInputRef} type="file" />
-              <button className="admin-submit" disabled={uploading} onClick={() => fileInputRef.current?.click()} type="button" style={{ flexShrink: 0, padding: '0 10px', marginTop: 0 }}>
-                {uploading ? '...' : 'UPLOAD'}
+              <button className="admin-submit" disabled={uploading} onClick={() => fileInputRef.current?.click()} type="button" >
+                {uploading ? 'Uploading…' : 'Upload'}
               </button>
             </div>
           </div>
@@ -690,7 +688,7 @@ function MusicReviewsAdmin({ password }) {
         </div>
         {submitStatus === 'error' && <p className="admin-error">something went wrong</p>}
         <button className="admin-submit" disabled={submitStatus === 'sending'} type="submit">
-          {submitStatus === 'sending' ? 'adding...' : 'add review'}
+          {submitStatus === 'sending' ? 'Adding…' : 'Add review'}
         </button>
       </form>
 
@@ -718,17 +716,12 @@ export default function Admin() {
   const logout = () => { clearPassword(); setAuthed(false) }
 
   return (
-    <main className="min-h-screen overflow-hidden px-3 py-6 text-[#d7e1c2] sm:px-6 lg:flex lg:items-start lg:px-8">
-      <Fireflies />
-      <div className="fixed bottom-0 right-[-18vw] top-0 w-[58vw] min-w-105 pointer-events-none opacity-38">
-        <Dandelion />
-      </div>
-
+    <main className="min-h-screen overflow-hidden px-4 py-8 sm:px-6 lg:flex lg:items-start lg:px-8 lg:py-12">
       <section className="blog-shell relative z-10 mx-auto w-full max-w-3xl">
         <article className="retro-panel main-window">
           <div className="window-bar">
             <span>admin.exe</span>
-            <div className="window-dots" aria-hidden="true"><i /><i /><i /></div>
+            <span className="window-bar-domain">iambenji.net</span>
           </div>
 
           <header className="blog-hero">
@@ -751,14 +744,14 @@ export default function Admin() {
                 <PinsAdmin password={password} />
                 <ChalkboardAdmin password={password} />
                 <div className="admin-footer">
-                  <button className="admin-logout" onClick={logout} type="button">log out</button>
+                  <button className="admin-logout" onClick={logout} type="button">Log out</button>
                 </div>
               </>
             )}
           </div>
 
           <div className="contact-back">
-            <Link className="entry-link-button" to="/">← back home</Link>
+            <Link className="entry-link-button" to="/">← Back home</Link>
           </div>
         </article>
       </section>

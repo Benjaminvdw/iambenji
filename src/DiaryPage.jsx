@@ -1,18 +1,14 @@
 import { Link } from 'react-router-dom'
 import DiaryFeed from './DiaryFeed'
-import Fireflies from './Fireflies'
 
 export default function DiaryPage() {
   return (
-    <main className="min-h-screen px-3 py-6 text-[#d7e1c2] sm:px-6 lg:px-8">
-      <Fireflies />
+    <main className="min-h-screen px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
       <div className="relative z-10 mx-auto w-full max-w-2xl">
         <div className="retro-panel">
           <div className="window-bar">
             <span>diary.html</span>
-            <div className="window-dots" aria-hidden="true">
-              <i /><i /><i />
-            </div>
+            <span className="window-bar-domain">iambenji.net</span>
           </div>
           <header className="blog-hero">
             <p className="eyebrow">all entries</p>

@@ -1,7 +1,5 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Dandelion from './Dandelion'
-import Fireflies from './Fireflies'
 
 export default function Contact() {
   const [fields, setFields] = useState({ name: '', email: '', message: '' })
@@ -31,21 +29,12 @@ export default function Contact() {
   }
 
   return (
-    <main className="min-h-screen overflow-hidden px-3 py-6 text-[#d7e1c2] sm:px-6 lg:flex lg:items-center lg:px-8">
-      <Fireflies />
-      <div className="fixed bottom-0 right-[-18vw] top-0 w-[58vw] min-w-105 pointer-events-none opacity-38">
-        <Dandelion />
-      </div>
-
+    <main className="min-h-screen overflow-hidden px-4 py-8 sm:px-6 lg:flex lg:items-start lg:px-8 lg:py-12">
       <section className="blog-shell relative z-10 mx-auto w-full max-w-2xl">
         <article className="retro-panel main-window">
           <div className="window-bar">
             <span>contact.html</span>
-            <div className="window-dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </div>
+            <span className="window-bar-domain">iambenji.net</span>
           </div>
 
           <header className="blog-hero">
@@ -96,7 +85,7 @@ export default function Contact() {
                     id="message"
                     name="message"
                     onChange={handleChange}
-                    placeholder="say anything..."
+                    placeholder="say anything"
                     required
                     rows={6}
                     value={fields.message}
@@ -107,15 +96,15 @@ export default function Contact() {
                   <p className="contact-error">something went wrong — try again</p>
                 )}
 
-                <button className="visitor-button contact-submit" disabled={status === 'sending'} type="submit">
-                  {status === 'sending' ? 'sending...' : 'send message'}
+                <button className="contact-submit" disabled={status === 'sending'} type="submit">
+                  {status === 'sending' ? 'Sending…' : 'Send message'}
                 </button>
               </form>
             )}
           </div>
 
           <div className="contact-back">
-            <Link className="entry-link-button" to="/">← back home</Link>
+            <Link className="entry-link-button" to="/">← Back home</Link>
           </div>
         </article>
       </section>

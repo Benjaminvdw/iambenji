@@ -408,10 +408,10 @@ export default function GlobeTab() {
       </div>
       <p className="globe-hint">
         {isPending
-          ? 'fill in the details below  //  drag to spin  //  scroll to zoom'
+          ? 'fill in the details below · drag to spin · scroll to zoom'
           : pinCount > 0
-          ? `${pinCount} pin${pinCount !== 1 ? 's' : ''}  //  hover a pin to hear the preview  //  click to add yours`
-          : 'click the globe to drop a pin  //  drag to spin  //  scroll to zoom'}
+          ? `${pinCount} pin${pinCount !== 1 ? 's' : ''} · hover a pin to hear the preview · click to add yours`
+          : 'click the globe to drop a pin · drag to spin · scroll to zoom'}
       </p>
       {isPending && (
         <div className="globe-search">
@@ -422,7 +422,7 @@ export default function GlobeTab() {
               placeholder="your name"
               value={userName}
             />
-            <button className="globe-cancel-btn" onClick={cancelPin} type="button">×</button>
+            <button className="globe-cancel-btn" onClick={cancelPin} type="button">cancel</button>
           </div>
           <form className="globe-search-form" onSubmit={search}>
             <input
@@ -433,7 +433,7 @@ export default function GlobeTab() {
               value={query}
             />
             <button className="globe-search-btn" disabled={searching || !query.trim()} type="submit">
-              {searching ? '...' : 'search'}
+              {searching ? 'Searching…' : 'Search'}
             </button>
           </form>
           {results !== null && !selectedTrack && (
@@ -479,7 +479,7 @@ export default function GlobeTab() {
               disabled={!selectedTrack || !userName.trim() || confirming}
               onClick={confirmPin}
             >
-              {confirming ? 'placing...' : 'place pin'}
+              {confirming ? 'Placing…' : 'Place pin'}
             </button>
           </div>
         </div>
