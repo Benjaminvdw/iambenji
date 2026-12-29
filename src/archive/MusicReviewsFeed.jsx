@@ -5,24 +5,24 @@ import html2canvas from 'html2canvas'
 // so the card keeps its styles inline instead of relying on CSS variables.
 const SHARE_THEMES = {
   site: {
-    label: 'Website',
-    bg: '#0f1d15', fg: '#dde6cc', fg2: '#a2b395', fg3: '#778a6c',
-    accent: '#deb866', line: '#415c3e', radius: 0,
+    label: 'Chrome LCD',
+    bg: '#f7f8fa', fg: '#111319', fg2: '#474d5b', fg3: '#687080',
+    accent: '#d42660', line: '#b9c0cb', radius: 3,
   },
   dark: {
-    label: 'Dark',
-    bg: '#141415', fg: '#ededed', fg2: '#a1a1a6', fg3: '#85858b',
-    accent: '#ededed', line: 'rgba(237, 237, 237, 0.16)', radius: 0,
+    label: 'Obsidian',
+    bg: '#0b0b0e', fg: '#f3f3f6', fg2: '#a1a1ab', fg3: '#676773',
+    accent: '#e62e6b', line: 'rgba(255, 255, 255, 0.12)', radius: 3,
   },
   light: {
-    label: 'Light',
-    bg: '#f7f4ee', fg: '#1f1b16', fg2: '#5e554a', fg3: '#7b7266',
-    accent: '#8a6418', line: 'rgba(31, 27, 22, 0.18)', radius: 0,
+    label: 'Olive LCD',
+    bg: '#d9e2c7', fg: '#171f11', fg2: '#435237', fg3: '#5a684d',
+    accent: '#171f11', line: '#8e9a7d', radius: 3,
   },
 }
 
-const SERIF = 'Georgia, "Times New Roman", serif'
-const BODY = 'Verdana, Geneva, Tahoma, sans-serif'
+const SERIF = '"UnifrakturMaguntia", Georgia, "Times New Roman", serif'
+const BODY = '"Inter", Verdana, Geneva, Tahoma, sans-serif'
 const MONO = '"IBM Plex Mono", "Courier New", ui-monospace, monospace'
 
 function ScoreRing({ rating, color }) {

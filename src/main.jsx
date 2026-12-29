@@ -7,7 +7,6 @@ import App from './App'
 const Contact = lazy(() => import('./Contact'))
 const Admin = lazy(() => import('./Admin'))
 const DiaryPage = lazy(() => import('./DiaryPage'))
-const Chalkboard = lazy(() => import('./Chalkboard'))
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -17,7 +16,6 @@ createRoot(document.getElementById('root')).render(
           <Route path="/contact" element={<Contact />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/diary" element={<DiaryPage />} />
-          <Route path="/chalkboard" element={<Chalkboard />} />
           <Route path="/*" element={<App />} />
         </Routes>
       </Suspense>

@@ -10,8 +10,6 @@ import x29Blinkie from './assets/blinkies/x29.gif'
 import fallbackAvatar from './assets/blinkies/avatar/IMG_0012.JPG'
 
 const PostItBoard = lazy(() => import('./PostItBoard'))
-const MusicReviewsFeed = lazy(() => import('./MusicReviewsFeed'))
-const GlobeTab = lazy(() => import('./Globe'))
 
 const TAB_PATHS = {
   diary: '/',
@@ -19,8 +17,6 @@ const TAB_PATHS = {
   links: '/links',
   now: '/now',
   postits: '/postits',
-  globe: '/globe',
-  reviews: '/reviews',
 }
 
 const PATH_TO_TAB = Object.fromEntries(Object.entries(TAB_PATHS).map(([k, v]) => [v, k]))
@@ -64,20 +60,6 @@ const tabs = {
     file: 'the_wall.html',
     title: 'The wall',
     stamp: 'Leave a note for whoever passes by',
-    body: [],
-  },
-  globe: {
-    label: 'Globe',
-    file: 'globe.html',
-    title: 'What are you listening to?',
-    stamp: 'Drop a pin',
-    body: [],
-  },
-  reviews: {
-    label: 'Reviews',
-    file: 'reviews.html',
-    title: 'Music reviews',
-    stamp: 'Rating my favorite albums',
     body: [],
   },
 }
@@ -170,6 +152,13 @@ const SPOTIFY_STATUS_LABELS = {
   loading: 'checking spotify…',
 }
 
+function formatClock() {
+  const d = new Date()
+  const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${days[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 function formatToday() {
   const d = new Date()
   const pad = (n) => String(n).padStart(2, '0')
@@ -195,6 +184,7 @@ export default function App() {
   const [links, setLinks] = useState([])
   const [avatarUrl, setAvatarUrl] = useState(fallbackAvatar)
   const [mood, setMood] = useState('like sitting in a cafe on a friday night')
+  const [menuClock, setMenuClock] = useState(() => formatClock())
   const [visitorCount, setVisitorCount] = useState(0)
   const [visitorStatus, setVisitorStatus] = useState(() => {
     if (localGet('visitor_known')) return 'counted'
@@ -247,6 +237,11 @@ export default function App() {
       .then((r) => r.json())
       .then((data) => { if (Array.isArray(data)) setLinks(data) })
       .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    const id = window.setInterval(() => setMenuClock(formatClock()), 30000)
+    return () => window.clearInterval(id)
   }, [])
 
   useEffect(() => {
@@ -449,10 +444,37 @@ export default function App() {
   }, [])
 
   return (
-    <main className="min-h-screen overflow-hidden px-4 py-8 sm:px-6 lg:flex lg:items-start lg:px-8 lg:py-12">
-      <section className="blog-shell relative z-10 mx-auto grid w-full max-w-6xl gap-4 lg:grid-cols-[232px_minmax(0,1fr)_200px]">
+    <>
+      <header className="y2k-menubar" aria-label="System menu bar">
+        <div className="y2k-menubar-left">
+          <Link className="y2k-menubar-brand" to="/">
+            <span className="y2k-menubar-sigil" aria-hidden="true">✦</span>
+            Benji
+          </Link>
+          {Object.entries(tabs).map(([id, tab]) => (
+            <Link
+              className={`y2k-menubar-link${activeTab === id ? ' active' : ''}`}
+              key={id}
+              to={TAB_PATHS[id]}
+            >
+              {tab.label}
+            </Link>
+          ))}
+        </div>
+        <div className="y2k-menubar-right">
+          <span className={`y2k-led${spotifyStatus === 'playing' ? '' : ' y2k-led--accent'}`} aria-hidden="true" />
+          <span>{menuClock}</span>
+        </div>
+      </header>
+      <main className="min-h-[calc(100vh-30px)] overflow-hidden px-4 py-8 sm:px-6 lg:flex lg:items-start lg:px-8 lg:py-10">
+      <section className="blog-shell relative z-10 mx-auto grid w-full max-w-6xl gap-5 lg:grid-cols-[236px_minmax(0,1fr)_208px]">
         <aside className="retro-panel overflow-hidden">
-          <div className="panel-title">navigation.webp</div>
+          <div className="panel-title">
+            <span className="window-bar-left">
+              <span className="chrome-dots" aria-hidden="true"><span /><span /><span /></span>
+              <span>navigation.webp</span>
+            </span>
+          </div>
           <div className="profile-box">
             <div className="avatar">
               <img src={avatarUrl} alt="Benji" width="56" height="56" decoding="async" />
@@ -473,7 +495,6 @@ export default function App() {
                 {tab.label}
               </Link>
             ))}
-            <Link className="tab-button tab-button-link" to="/chalkboard">Chalkboard</Link>
           </nav>
 
           <div className="blinkie-rack" role="region" aria-label="Blinkie slots">
@@ -493,7 +514,10 @@ export default function App() {
 
         <article className="retro-panel main-window">
           <div className="window-bar">
-            <span>{active.file}</span>
+            <span className="window-bar-left">
+              <span className="chrome-dots" aria-hidden="true"><span /><span /><span /></span>
+              <span>{active.file}</span>
+            </span>
             <span className="window-bar-domain">iambenji.net</span>
           </div>
 
@@ -506,10 +530,6 @@ export default function App() {
 
           {activeTab === 'diary' ? (
             <DiaryFeed limit={3} />
-          ) : activeTab === 'reviews' ? (
-            <Suspense fallback={<div className="diary-feed"><p className="diary-feed-empty">loading reviews…</p></div>}>
-              <MusicReviewsFeed />
-            </Suspense>
           ) : activeTab === 'postits' ? (
             <Suspense fallback={<div className="diary-feed"><p className="diary-feed-empty">loading notes…</p></div>}>
               <PostItBoard />
@@ -548,10 +568,6 @@ export default function App() {
                 </div>
               </section>
             </div>
-          ) : activeTab === 'globe' ? (
-            <Suspense fallback={<div className="diary-feed"><p className="diary-feed-empty">loading globe…</p></div>}>
-              <GlobeTab />
-            </Suspense>
           ) : (
             <div className="entry-card">
               {active.body.map((item) => (
@@ -601,7 +617,12 @@ export default function App() {
         </article>
 
         <aside className="retro-panel extras">
-          <div className="panel-title">sidebar.txt</div>
+          <div className="panel-title">
+            <span className="window-bar-left">
+              <span className="chrome-dots" aria-hidden="true"><span /><span /><span /></span>
+              <span>sidebar.txt</span>
+            </span>
+          </div>
           <div className="counter">
             <span>visitors</span>
             <div className="counter-digits" role="img" aria-label={`${visitorCount} visitors`}>
@@ -638,5 +659,6 @@ export default function App() {
         </aside>
       </section>
     </main>
+    </>
   )
 }
